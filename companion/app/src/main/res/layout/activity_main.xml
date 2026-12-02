@@ -1,0 +1,538 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootScroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#141218"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:id="@+id/mainLinear"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Material You header -->
+        <LinearLayout
+            android:id="@+id/headerRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@mipmap/ic_launcher" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvHeader"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Music+"
+                    android:textColor="#E6E0E9"
+                    android:textSize="28sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvSubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Часы • Компаньон"
+                    android:textColor="#CAC4D0"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <com.falisk.musicplus.SyncButtonView
+                android:id="@+id/btnSync"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="8dp" />
+
+            <com.falisk.musicplus.ThreeDotsButtonView
+                android:id="@+id/btnSettings"
+                android:layout_width="44dp"
+                android:layout_height="44dp" />
+        </LinearLayout>
+
+        <!-- Card 1: Status and permissions -->
+        <LinearLayout
+            android:id="@+id/cardPermission"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/m3_card"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:id="@+id/tvPermLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ПОДКЛЮЧЕНИЕ И ДОСТУП"
+                android:textColor="#CAC4D0"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvPermStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Доступ к уведомлениям не выдан"
+                android:textColor="#FFB4AB"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvPermHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Если переключатель недоступен, откройте «О приложении» и разрешите ограниченные настройки."
+                android:textColor="#CAC4D0"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnGrantPerm"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/m3_pill_btn"
+                android:stateListAnimator="@null"
+                android:text="@string/grant_permission"
+                android:textAllCaps="false"
+                android:textColor="#381E72"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnAppInfo"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/m3_tonal_btn"
+                android:stateListAnimator="@null"
+                android:text="О приложении"
+                android:textAllCaps="false"
+                android:textColor="#EADDFF"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvBatteryStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Работа в фоне: Проверка..."
+                android:textColor="#CAC4D0"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnBatteryOpt"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/m3_tonal_btn"
+                android:stateListAnimator="@null"
+                android:text="Отключить экономию батареи"
+                android:textAllCaps="false"
+                android:textColor="#EADDFF"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Card 2: Cover, title, time, and Material You squiggly progress bar -->
+        <LinearLayout
+            android:id="@+id/cardTrack"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/m3_card"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:id="@+id/tvTrackLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="СЕЙЧАС ИГРАЕТ"
+                android:textColor="#CAC4D0"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/ivAlbumCover"
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/cover_placeholder" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvTrackTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:text="Нет активного трека"
+                        android:textColor="#E6E0E9"
+                        android:textSize="19sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvTrackArtist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Запустите музыку на телефоне"
+                        android:textColor="#CAC4D0"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <com.falisk.musicplus.SquigglyProgressView
+                android:id="@+id/squigglyProgress"
+                android:layout_width="match_parent"
+                android:layout_height="28dp"
+                android:layout_marginTop="16dp"
+                android:clickable="false"
+                android:focusable="false" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvTimeCurrent"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="0:00"
+                    android:textColor="#CAC4D0"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvTimeTotal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0:00"
+                    android:textColor="#CAC4D0"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvAutoButtonsTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Автоопределение кнопок"
+                    android:textColor="#E6E0E9"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <com.falisk.musicplus.Material3SwitchView
+                    android:id="@+id/switchAutoButtons"
+                    android:layout_width="52dp"
+                    android:layout_height="32dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/layoutManualButtons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvManualAppPkg"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Плеер: —"
+                    android:textColor="#CAC4D0"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvNoButtonsFound"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Кнопки у этого приложения не найдены"
+                    android:textColor="#FF5252"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/btnPickLike"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/m3_tonal_btn"
+                    android:stateListAnimator="@null"
+                    android:text="Лайк: Не выбрано"
+                    android:textAllCaps="false"
+                    android:textColor="#EADDFF"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnPickDislike"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/m3_tonal_btn"
+                    android:stateListAnimator="@null"
+                    android:text="Дизлайк: Не выбрано"
+                    android:textAllCaps="false"
+                    android:textColor="#EADDFF"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvAutoStateTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Определение состояния кнопок (Перебор)"
+                    android:textColor="#E6E0E9"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <com.falisk.musicplus.Material3SwitchView
+                    android:id="@+id/switchAutoState"
+                    android:layout_width="52dp"
+                    android:layout_height="32dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/layoutStateMode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvStateAppPkg"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Плеер: —"
+                    android:textColor="#CAC4D0"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnPickStateMode"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/m3_tonal_btn"
+                    android:stateListAnimator="@null"
+                    android:text="Режим: Значение"
+                    android:textAllCaps="false"
+                    android:textColor="#EADDFF"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnConfigStateValues"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/m3_tonal_btn"
+                    android:stateListAnimator="@null"
+                    android:text="Настроить значения"
+                    android:textAllCaps="false"
+                    android:textColor="#EADDFF"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Watch Bridge Card (below Now Playing) -->
+        <LinearLayout
+            android:id="@+id/cardWatchBridge"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/m3_card"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:id="@+id/tvBridgeLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="WATCH BRIDGE"
+                android:textColor="#CAC4D0"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvBridgeTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Background Service"
+                        android:textColor="#E6E0E9"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvBridgeStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Active on 127.0.0.1:18765"
+                        android:textColor="#A8DAB5"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <com.falisk.musicplus.Material3SwitchView
+                    android:id="@+id/switchBridge"
+                    android:layout_width="52dp"
+                    android:layout_height="32dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Card 3: Sound & Xiaomi Earbuds (with toggle and LSPosed check) -->
+        <LinearLayout
+            android:id="@+id/cardHeadphones"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/m3_card"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:id="@+id/tvSoundLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ЗВУК И НАУШНИКИ XIAOMI"
+                android:textColor="#CAC4D0"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvSwitchTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Наушники Xiaomi (LSPosed)"
+                    android:textColor="#E6E0E9"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <com.falisk.musicplus.Material3SwitchView
+                    android:id="@+id/switchHeadphones"
+                    android:layout_width="52dp"
+                    android:layout_height="32dp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvXposedWarning"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Нет доступа к LSPosed — переключение режимов не будет работать"
+                android:textColor="#FF5252"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvHeadphoneStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Наушники Xiaomi не подключены"
+                android:textColor="#E6E0E9"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvAncModeStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Режим: —"
+                android:textColor="#CAC4D0"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvVolumeStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Громкость медиа: --%"
+                android:textColor="#E6E0E9"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <com.falisk.musicplus.MaterialVolumeBarView
+                android:id="@+id/volumeBarView"
+                android:layout_width="match_parent"
+                android:layout_height="16dp"
+                android:layout_marginTop="10dp"
+                android:clickable="false"
+                android:focusable="false" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,9 @@
+build/
+dist/
+node_modules/
+.temp_*/
+.ai-workspace/
+*.apk
+*.rpk
+*.jks
+*.keystore

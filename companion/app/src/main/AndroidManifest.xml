@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.falisk.musicplus"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk
+        android:minSdkVersion="30"
+        android:targetSdkVersion="33" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <queries>
+        <package android:name="com.xiaomi.wearable" />
+        <package android:name="com.mi.health" />
+        <package android:name="com.mi.earphone" />
+        <package android:name="com.mi.earbuds" />
+        <intent>
+            <action android:name="android.media.browse.MediaBrowserService" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MusicPlus">
+
+        <!-- LSPosed / Xposed module metadata -->
+        <meta-data
+            android:name="xposedmodule"
+            android:value="true" />
+        <meta-data
+            android:name="xposeddescription"
+            android:value="Music+ Xiaomi Earbuds ANC Bridge" />
+        <meta-data
+            android:name="xposedminversion"
+            android:value="82" />
+        <meta-data
+            android:name="xposedscope"
+            android:resource="@array/xposed_scope" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Notification Listener Service for intercepting media player sessions -->
+        <service
+            android:name=".MediaListenerService"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- BroadcastReceiver for receiving commands from Mi Fitness / watch -->
+        <receiver
+            android:name=".MiFitnessBridge$WatchCommandReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.xiaomi.wear.interconnect.ACTION_MESSAGE_RECEIVED" />
+                <action android:name="com.falisk.musicplus.ACTION_WATCH_COMMAND" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".XiaomiHeadphonesManager$XposedAncReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.falisk.musicplus.ACTION_XPOSED_ANC_CHANGED" />
+                <action android:name="com.falisk.musicplus.ACTION_XPOSED_BATTERY_CHANGED" />
+                <action android:name="com.falisk.musicplus.ACTION_XPOSED_PONG" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".KeepAliveService"
+            android:exported="false" />
+
+    </application>
+
+</manifest>

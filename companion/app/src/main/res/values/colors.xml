@@ -1,0 +1,8 @@
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="hyper_bg">#121214</color>
+    <color name="hyper_card">#1E1F24</color>
+    <color name="hyper_accent">#0B57D0</color>
+    <color name="hyper_text_sec">#8E929B</color>
+</resources>

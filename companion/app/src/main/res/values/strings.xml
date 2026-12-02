@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Music+ Companion</string>
+    <string name="perm_desc">Для управления музыкой и отображения обложек на часах Xiaomi / Redmi необходимо предоставить доступ к уведомлениям и сессиям воспроизведения.</string>
+    <string name="grant_permission">Предоставить доступ к уведомлениям</string>
+    <string name="player_status">Активный плеер</string>
+    <string name="no_player">Нет активного воспроизведения</string>
+    <string name="headphones_status">Наушники Xiaomi</string>
+    <string name="no_headphones">Наушники Xiaomi не подключены</string>
+</resources>

@@ -1,0 +1,1416 @@
+<template>
+  <stack class="page-container" ontouchstart="onTouchStart" ontouchend="onTouchEnd" onswipe="handleRootSwipe">
+    <swiper class="main-swiper" index="{{currentPage}}" onchange="onSwiperChange" vertical="true" loop="false" duration="180" indicator="false">
+      <!-- SCREEN 1: PLAYER -->
+      <div class="player-slide">
+        <!-- Track cover -->
+        <div class="cover-container">
+          <image class="cover-image" src="{{coverUrl || '/common/images/cover_placeholder.png'}}"></image>
+        </div>
+
+        <!-- Track title and artist -->
+        <div class="meta-container">
+          <text class="track-title">{{trackTitle}}</text>
+          <text class="track-artist">{{trackArtist}}</text>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="progress-wrapper">
+          <div class="seek-bar-touch" ontouchstart="onSeekTouch" onclick="onSeekClick">
+            <div class="seek-bar-bg">
+              <div class="seek-bar-fill" style="width: {{progressPercent}}%;"></div>
+            </div>
+          </div>
+          <div class="time-row">
+            <text class="time-label">{{currentTimeStr}}</text>
+            <text class="time-label">{{totalDurationStr}}</text>
+          </div>
+        </div>
+
+        <!-- Controls panel: Play/Pause close to progress bar, larger non-overlapping buttons -->
+        <stack class="controls-stack">
+          <!-- Dislike (top left) -->
+          <div class="ctrl-btn-dislike" style="background-color: {{canDislike ? '#242426' : '#0b0b0c'}};" onclick="toggleDislike">
+            <image class="ctrl-icon-side" style="opacity: {{canDislike ? 1 : 0.25}};" src="{{isDisliked ? '/common/images/dislike_active.png' : '/common/images/dislike.png'}}"></image>
+          </div>
+
+          <!-- Previous track (bottom left) -->
+          <div class="ctrl-btn-prev" onclick="prevTrack">
+            <image class="ctrl-icon-skip" src="/common/images/prev.png"></image>
+          </div>
+
+          <!-- Pause / Play (top center close to progress bar) -->
+          <div class="play-btn-circle" onclick="togglePlayPause">
+            <image class="ctrl-icon-play" src="{{isPlaying ? '/common/images/pause.png' : '/common/images/play.png'}}"></image>
+          </div>
+
+          <!-- Next track (bottom right) -->
+          <div class="ctrl-btn-next" onclick="nextTrack">
+            <image class="ctrl-icon-skip" src="/common/images/next.png"></image>
+          </div>
+
+          <!-- Like (top right) -->
+          <div class="ctrl-btn-like" style="background-color: {{canLike ? '#242426' : '#0b0b0c'}};" onclick="toggleLike">
+            <image class="ctrl-icon-side" style="opacity: {{canLike ? 1 : 0.25}};" src="{{isLiked ? '/common/images/like_active.png' : '/common/images/like.png'}}"></image>
+          </div>
+        </stack>
+
+        <!-- Down swipe indicator -->
+        <div class="bottom-hint-bar" onclick="goToSlide(1)">
+          <image class="top-hint-chevron" src="/common/images/chevron_down.png"></image>
+        </div>
+      </div>
+
+      <!-- SCREEN 2: VOLUME & HYPEROS EARBUDS -->
+      <div class="control-slide">
+        <div class="top-hint-bar" onclick="goToSlide(0)">
+          <image class="top-hint-chevron" src="/common/images/chevron_up.png"></image>
+        </div>
+
+        <div class="volume-section" style="height: {{showHeadphoneAnc ? 210 : 348}}px;">
+          <div class="vol-side-btn" onclick="volumeDown">
+            <image class="vol-side-icon" src="/common/images/volume_minus.png"></image>
+          </div>
+
+          <div class="vol-slider-capsule" style="height: {{showHeadphoneAnc ? 200 : 340}}px;" ontouchstart="onVolumeCapsuleTouch" onclick="onVolumeCapsuleClick">
+            <div class="vol-slider-fill" style="height: {{Math.round((showHeadphoneAnc ? 200 : 340) * volumePercent / 100)}}px; border-top-left-radius: {{volumePercent >= 90 ? 30 : 4}}px; border-top-right-radius: {{volumePercent >= 90 ? 30 : 4}}px;"></div>
+            <div class="vol-slider-overlay" style="height: {{showHeadphoneAnc ? 200 : 340}}px;">
+              <text class="vol-percent-text {{volumePercent >= 85 ? 'vol-percent-dark' : ''}}">{{volumePercent}}%</text>
+              <image class="vol-speaker-icon" src="{{volumePercent >= 15 ? '/common/images/speaker_dark.png' : '/common/images/speaker.png'}}"></image>
+            </div>
+          </div>
+
+          <div class="vol-side-btn" onclick="volumeUp">
+            <image class="vol-side-icon" src="/common/images/volume_plus.png"></image>
+          </div>
+        </div>
+
+        <div class="headphone-section" if="{{showHeadphoneAnc}}">
+          <text class="headphone-title" style="opacity: {{isXiaomiHeadphonesConnected ? 1 : 0.35}};">{{isXiaomiHeadphonesConnected ? (xiaomiHeadphoneName || 'Xiaomi Buds') : (lang === 'en' ? 'No headphones' : 'Наушники не подключены')}}</text>
+
+          <div class="anc-modes-row" style="opacity: {{isXiaomiHeadphonesConnected ? 1 : 0.22}};">
+            <div class="anc-mode-card" onclick="selectAncMode(2)">
+              <image class="anc-circle-img" src="{{ancMode === 2 ? '/common/images/anc_transparency_active.png' : '/common/images/anc_transparency.png'}}"></image>
+              <text class="anc-mode-name {{ancMode === 2 ? 'anc-text-active' : ''}}">{{lang === 'en' ? 'Transp.' : 'Прозрачн.'}}</text>
+            </div>
+
+            <div class="anc-mode-card" onclick="selectAncMode(1)">
+              <image class="anc-circle-img" src="{{ancMode === 1 ? '/common/images/anc_on_active.png' : '/common/images/anc_on.png'}}"></image>
+              <text class="anc-mode-name {{ancMode === 1 ? 'anc-text-active' : ''}}">{{lang === 'en' ? 'ANC' : 'Шумодав'}}</text>
+            </div>
+
+            <div class="anc-mode-card" onclick="selectAncMode(0)">
+              <image class="anc-circle-img" src="{{ancMode === 0 ? '/common/images/anc_off_active.png' : '/common/images/anc_off.png'}}"></image>
+              <text class="anc-mode-name {{ancMode === 0 ? 'anc-text-active' : ''}}">{{lang === 'en' ? 'Off' : 'Откл.'}}</text>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-hint-bar" onclick="goToSlide(2)">
+          <image class="top-hint-chevron" src="/common/images/chevron_down.png"></image>
+        </div>
+      </div>
+
+      <!-- SCREEN 3 (ONLY IF EARBUDS ENABLED): L / R / CASE BATTERY -->
+      <!-- SCREEN 3 (ONLY IF EARBUDS ENABLED): L / R / CASE BATTERY -->
+      <div class="battery-slide" if="{{showHeadphoneAnc}}">
+        <div class="top-hint-bar" onclick="goToSlide(1)">
+          <image class="top-hint-chevron" src="/common/images/chevron_up.png"></image>
+        </div>
+
+        <div class="battery-grid">
+          <div class="battery-col-left">
+            <!-- Left earbud -->
+            <div class="bat-card" style="background-color: {{isXiaomiHeadphonesConnected ? '#242426' : '#0b0b0c'}};">
+              <text class="bat-pct-top" style="color: {{!isXiaomiHeadphonesConnected ? '#3e3e42' : (leftBat >= 0 ? '#ffffff' : '#6e6e73')}};">{{leftBat >= 0 ? (leftBat + '%') : '--'}}</text>
+              <stack class="bat-ring-box">
+                <progress class="bat-ring-prog" style="color: {{isXiaomiHeadphonesConnected ? '#ffffff' : '#18181a'}}; layer-color: {{isXiaomiHeadphonesConnected ? '#3e3e42' : '#18181a'}};" type="arc" percent="{{leftBat >= 0 ? leftBat : 0}}"></progress>
+                <div class="bat-ring-center">
+                  <text class="bat-letter" style="color: {{!isXiaomiHeadphonesConnected ? '#3e3e42' : (leftBat >= 0 ? '#ffffff' : '#6e6e73')}};">{{lang === 'en' ? 'L' : 'Л'}}</text>
+                </div>
+                <image class="bat-icon-bottom" style="opacity: {{isXiaomiHeadphonesConnected ? 1 : 0.25}};" src="{{leftBatIcon}}"></image>
+              </stack>
+            </div>
+
+            <!-- Right earbud -->
+            <div class="bat-card" style="background-color: {{isXiaomiHeadphonesConnected ? '#242426' : '#0b0b0c'}};">
+              <stack class="bat-ring-box">
+                <progress class="bat-ring-prog" style="color: {{isXiaomiHeadphonesConnected ? '#ffffff' : '#18181a'}}; layer-color: {{isXiaomiHeadphonesConnected ? '#3e3e42' : '#18181a'}};" type="arc" percent="{{rightBat >= 0 ? rightBat : 0}}"></progress>
+                <div class="bat-ring-center">
+                  <text class="bat-letter" style="color: {{!isXiaomiHeadphonesConnected ? '#3e3e42' : (rightBat >= 0 ? '#ffffff' : '#6e6e73')}};">{{lang === 'en' ? 'R' : 'П'}}</text>
+                </div>
+                <image class="bat-icon-bottom" style="opacity: {{isXiaomiHeadphonesConnected ? 1 : 0.25}};" src="{{rightBatIcon}}"></image>
+              </stack>
+              <text class="bat-pct-bottom" style="color: {{!isXiaomiHeadphonesConnected ? '#3e3e42' : (rightBat >= 0 ? '#ffffff' : '#6e6e73')}};">{{rightBat >= 0 ? (rightBat + '%') : '--'}}</text>
+            </div>
+          </div>
+
+          <div class="battery-col-right">
+            <!-- Charging case -->
+            <div class="bat-card" style="background-color: {{isXiaomiHeadphonesConnected ? '#242426' : '#0b0b0c'}};">
+              <stack class="bat-ring-box">
+                <progress class="bat-ring-prog" style="color: {{isXiaomiHeadphonesConnected ? '#ffffff' : '#18181a'}}; layer-color: {{isXiaomiHeadphonesConnected ? '#3e3e42' : '#18181a'}};" type="arc" percent="{{caseBat >= 0 ? caseBat : 0}}"></progress>
+                <div class="bat-ring-center">
+                  <text class="bat-letter-case" style="color: {{!isXiaomiHeadphonesConnected ? '#3e3e42' : (caseBat >= 0 ? '#ffffff' : '#6e6e73')}};">{{lang === 'en' ? 'Case' : 'Кейс'}}</text>
+                </div>
+                <image class="bat-icon-bottom" style="opacity: {{isXiaomiHeadphonesConnected ? 1 : 0.25}};" src="{{caseBatIcon}}"></image>
+              </stack>
+              <text class="bat-pct-bottom" style="color: {{!isXiaomiHeadphonesConnected ? '#3e3e42' : (caseBat >= 0 ? '#ffffff' : '#6e6e73')}};">{{caseBat >= 0 ? (caseBat + '%') : '--'}}</text>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-hint-bar" onclick="goToSlide(3)">
+          <image class="top-hint-chevron" src="/common/images/chevron_down.png"></image>
+        </div>
+      </div>
+
+      <!-- SCREEN 4 (or 3): LANGUAGE & CREDITS -->
+      <div class="settings-slide">
+        <!-- Centered swipe indicator -->
+        <div class="top-hint-bar" onclick="goToSlide(showHeadphoneAnc ? 2 : 1)">
+          <image class="top-hint-chevron" src="/common/images/chevron_up.png"></image>
+        </div>
+
+        <div class="lang-list">
+          <div class="lang-card" onclick="setLanguage('ru')">
+            <text class="lang-label">Русский</text>
+            <div class="radio-outer {{lang === 'ru' ? 'radio-outer-active' : ''}}">
+              <div class="radio-inner" if="{{lang === 'ru'}}"></div>
+            </div>
+          </div>
+
+          <div class="lang-card" onclick="setLanguage('en')">
+            <text class="lang-label">English</text>
+            <div class="radio-outer {{lang === 'en' ? 'radio-outer-active' : ''}}">
+              <div class="radio-inner" if="{{lang === 'en'}}"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Companion connection status card -->
+        <div class="conn-card {{isPhoneConnected ? 'conn-card-ok' : 'conn-card-err'}}">
+          <text class="conn-label">{{isPhoneConnected ? (lang === 'en' ? 'Connected' : 'Подключено') : (lang === 'en' ? 'No connection' : 'Нет соединения')}}</text>
+        </div>
+
+        <!-- Bottom credits card with QR button -->
+        <div class="credits-card">
+          <text class="credits-text">{{lang === 'en' ? 'Created by visEXE' : 'Сделано visEXE'}}</text>
+          <div class="qr-open-btn" onclick="openQrModal">
+            <text class="qr-open-text">QR</text>
+          </div>
+        </div>
+      </div>
+    </swiper>
+
+    <!-- QR modal overlay (shown on first launch or on QR button click) -->
+    <div class="qr-overlay" if="{{showQrModal}}">
+      <div class="qr-box">
+        <image class="qr-img" src="/common/images/qr-release.png"></image>
+      </div>
+      <text class="qr-hint">{{lang === 'en' ? 'Download link for companion and watch app' : 'Ссылка на скачивание компаньона и приложения для часов'}}</text>
+      <div class="qr-back-btn" onclick="closeQrModal">
+        <text class="qr-back-text">{{lang === 'en' ? 'Back' : 'Назад'}}</text>
+      </div>
+    </div>
+  </stack>
+</template>
+
+<script>
+import app from '@system.app'
+import interconnect from '@system.interconnect'
+import fetch from '@system.fetch'
+import storage from '@system.storage'
+import vibrator from '@system.vibrator'
+import prompt from '@system.prompt'
+import device from '@system.device'
+
+export default {
+  private: {
+    currentPage: 0,
+    lang: 'en',
+    hasTrackData: false,
+    trackTitle: 'Music+',
+    trackArtist: 'Waiting for music...',
+    isPhoneConnected: false,
+    lastPhoneConnectedTime: 0,
+    showQrModal: false,
+    lastPhoneLang: '',
+    coverUrl: '',
+    lastCoverId: 0,
+    lastRawState: '',
+    isPlaying: false,
+    positionMs: 0,
+    durationMs: 0,
+    progressPercent: 0,
+    currentTimeStr: '0:00',
+    totalDurationStr: '0:00',
+    isLiked: false,
+    isDisliked: false,
+    volumePercent: 65,
+    showHeadphoneAnc: false,
+    isXiaomiHeadphonesConnected: false,
+    xiaomiHeadphoneName: 'Xiaomi Buds',
+    ancMode: 1,
+    leftBat: -1,
+    rightBat: -1,
+    caseBat: -1,
+    leftCharging: false,
+    rightCharging: false,
+    caseCharging: false,
+    leftBatIcon: '/common/images/bat_empty.png',
+    rightBatIcon: '/common/images/bat_empty.png',
+    caseBatIcon: '/common/images/bat_empty.png',
+    interconnectClient: null,
+    tickerTimer: null,
+    pollTimer: null,
+    touchStartX: 0,
+    touchStartY: 0,
+    touchStartTime: 0,
+    lastSeekTime: 0,
+    lastVolTime: 0,
+    canLike: true,
+    canDislike: true,
+    fetchInFlight: false,
+    lastFetchTime: 0
+  },
+
+  onInit() {
+    this.checkFirstLaunchQr()
+    this.loadSavedLanguage()
+    this.initInterconnect()
+    this.startTicker()
+    this.startHttpPolling()
+    this.reportWatchModel()
+  },
+
+  checkFirstLaunchQr() {
+    try {
+      storage.get({
+        key: 'mp_qr_seen',
+        default: '',
+        success: (val) => {
+          if (val !== '1') {
+            this.showQrModal = true
+          }
+        },
+        fail: () => {
+          this.showQrModal = true
+        }
+      })
+    } catch (e) {
+      this.showQrModal = true
+    }
+  },
+
+  openQrModal() {
+    this.vibrateClick()
+    this.showQrModal = true
+  },
+
+  closeQrModal() {
+    this.vibrateClick()
+    this.showQrModal = false
+    try {
+      storage.set({ key: 'mp_qr_seen', value: '1' })
+    } catch (e) {}
+  },
+
+  reportWatchModel() {
+    try {
+      device.getInfo({
+        success: (info) => {
+          const model = (info && (info.model || info.product || info.brand)) ? String(info.model || info.product || info.brand) : ''
+          if (model) {
+            this.sendCommand({ action: 'DEVICE_INFO', model: model })
+          }
+        }
+      })
+    } catch (e) {}
+  },
+
+  onShow() {
+    this.lastRawState = ''
+    this.fetchInFlight = false
+    if (!this.tickerTimer) this.startTicker()
+    if (!this.pollTimer) this.startHttpPolling()
+    else this.fetchStateFromPhone()
+  },
+
+  onDestroy() {
+    if (this.tickerTimer) {
+      clearInterval(this.tickerTimer)
+      this.tickerTimer = null
+    }
+    if (this.pollTimer) {
+      clearInterval(this.pollTimer)
+      this.pollTimer = null
+    }
+  },
+
+  loadSavedLanguage() {
+    try {
+      storage.get({
+        key: 'app_lang',
+        success: (val) => {
+          if (val === 'en' || val === 'ru') {
+            this.lang = val
+            if (!this.hasTrackData) {
+              this.trackArtist = this.lang === 'en' ? 'Waiting for music...' : 'Ожидание музыки...'
+            }
+          }
+        }
+      })
+    } catch (e) {}
+  },
+
+  setLanguage(newLang) {
+    this.vibrateClick()
+    this.lang = newLang
+    this.lastPhoneLang = newLang
+    if (!this.hasTrackData) {
+      this.trackArtist = this.lang === 'en' ? 'Waiting for music...' : 'Ожидание музыки...'
+    }
+    try {
+      storage.set({ key: 'app_lang', value: newLang })
+    } catch (e) {}
+    this.sendCommand({ action: 'SET_LANG', lang: newLang })
+  },
+
+  onBackPress() {
+    if (this.showQrModal) {
+      this.closeQrModal()
+      return true
+    }
+    if (this.currentPage > 0) {
+      this.currentPage -= 1
+      return true
+    }
+    return false
+  },
+
+  onTouchStart(e) {
+    if (e && e.touches && e.touches[0]) {
+      this.touchStartX = e.touches[0].clientX
+      this.touchStartY = e.touches[0].clientY
+      this.touchStartTime = Date.now()
+    }
+  },
+
+  onTouchEnd(e) {
+    if (!e || !e.changedTouches || !e.changedTouches[0]) return
+    const dx = e.changedTouches[0].clientX - this.touchStartX
+    const dy = e.changedTouches[0].clientY - this.touchStartY
+    const dt = Date.now() - this.touchStartTime
+
+    if (dt < 450 && dx > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      try {
+        app.terminate()
+      } catch (err) {}
+      return
+    }
+
+    if (dt < 400 && Math.abs(dy) > 35 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+      const maxPage = this.showHeadphoneAnc ? 3 : 2
+      if (dy < 0 && this.currentPage < maxPage) {
+        this.currentPage += 1
+      } else if (dy > 0 && this.currentPage > 0) {
+        this.currentPage -= 1
+      }
+    }
+  },
+
+  handleRootSwipe(e) {
+    if (e && e.direction === 'right') {
+      try {
+        app.terminate()
+      } catch (err) {}
+    } else if (e && e.direction === 'up' && this.currentPage < (this.showHeadphoneAnc ? 3 : 2)) {
+      this.currentPage += 1
+    } else if (e && e.direction === 'down' && this.currentPage > 0) {
+      this.currentPage -= 1
+    }
+  },
+
+  initInterconnect() {
+    try {
+      this.interconnectClient = interconnect.instance()
+      this.interconnectClient.onopen = () => {}
+      this.interconnectClient.onmessage = (res) => {
+        try {
+          const payload = typeof res.data === 'string' ? JSON.parse(res.data) : res.data
+          this.handlePhoneUpdate(payload)
+        } catch (err) {}
+      }
+      this.interconnectClient.onerror = () => {}
+      this.interconnectClient.onclose = () => {}
+    } catch (e) {}
+  },
+
+  startHttpPolling() {
+    this.fetchStateFromPhone()
+    this.pollTimer = setInterval(() => {
+      this.fetchStateFromPhone()
+    }, 2000)
+  },
+
+  fetchStateFromPhone() {
+    const now = Date.now()
+    if (this.fetchInFlight && (now - this.lastFetchTime < 4000)) return
+    this.fetchInFlight = true
+    this.lastFetchTime = now
+    try {
+      fetch.fetch({
+        url: 'http://127.0.0.1:18765/state',
+        method: 'GET',
+        responseType: 'text',
+        success: (res) => {
+          this.fetchInFlight = false
+          this.isPhoneConnected = true
+          this.lastPhoneConnectedTime = Date.now()
+          if (res && res.data) {
+            const raw = typeof res.data === 'string' ? res.data : JSON.stringify(res.data)
+            if (raw === this.lastRawState) return
+            this.lastRawState = raw
+            try {
+              const payload = JSON.parse(raw)
+              this.handlePhoneUpdate(payload)
+            } catch (e) {}
+          }
+        },
+        fail: () => {
+          this.fetchInFlight = false
+          if (Date.now() - this.lastPhoneConnectedTime > 6000) {
+            this.isPhoneConnected = false
+          }
+        }
+      })
+    } catch (e) {
+      this.fetchInFlight = false
+    }
+  },
+
+  sendCommand(obj) {
+    try {
+      fetch.fetch({
+        url: 'http://127.0.0.1:18765/cmd',
+        method: 'POST',
+        data: JSON.stringify(obj),
+        header: { 'Content-Type': 'application/json' },
+        responseType: 'text',
+        success: (res) => {
+          if (res && res.data) {
+            try {
+              const payload = typeof res.data === 'string' ? JSON.parse(res.data) : res.data
+              this.handlePhoneUpdate(payload)
+            } catch (e) {}
+          }
+        },
+        fail: () => {}
+      })
+    } catch (e) {}
+
+    if (this.interconnectClient) {
+      try {
+        this.interconnectClient.send({ data: obj, success: () => {}, fail: () => {} })
+      } catch (e) {}
+    }
+  },
+
+  vibrateClick() {
+    try {
+      vibrator.vibrate({ mode: 'short' })
+    } catch (e) {}
+  },
+
+  handlePhoneUpdate(data) {
+    if (!data || Object.keys(data).length === 0) return
+    this.isPhoneConnected = true
+    this.lastPhoneConnectedTime = Date.now()
+    if (data.lang === 'ru' || data.lang === 'en') {
+      if (data.lang !== this.lastPhoneLang) {
+        this.lastPhoneLang = data.lang
+        if (this.lang !== data.lang) {
+          this.lang = data.lang
+          try { storage.set({ key: 'app_lang', value: data.lang }) } catch (e) {}
+        }
+      }
+    }
+    const titleChanged = (data.title !== undefined && data.title !== this.trackTitle)
+    if (data.title !== undefined && data.title.length > 0) {
+      this.hasTrackData = true
+      this.trackTitle = data.title
+    } else if (data.title !== undefined) {
+      this.hasTrackData = false
+      this.trackTitle = 'Music+'
+    }
+
+    if (data.artist !== undefined) {
+      if (data.artist.length > 0) {
+        this.trackArtist = data.artist
+      } else {
+        this.trackArtist = this.lang === 'en' ? 'Waiting for music...' : 'Ожидание музыки...'
+      }
+    }
+
+    if (data.isPlaying !== undefined) this.isPlaying = !!data.isPlaying
+    if (data.durationMs !== undefined) this.durationMs = Math.max(0, data.durationMs)
+
+    if (data.positionMs !== undefined && (Date.now() - this.lastSeekTime > 3000)) {
+      const incomingPos = Math.max(0, data.positionMs)
+      if (titleChanged || !this.isPlaying || Math.abs(incomingPos - this.positionMs) > 2500) {
+        this.positionMs = incomingPos
+      }
+    }
+
+    if (data.isLiked !== undefined) this.isLiked = !!data.isLiked
+    if (data.isDisliked !== undefined) this.isDisliked = !!data.isDisliked
+    if (data.hasLikeAction !== undefined) this.canLike = !!data.hasLikeAction
+    if (data.hasDislikeAction !== undefined) this.canDislike = !!data.hasDislikeAction
+    if (data.volumePercent !== undefined && (Date.now() - this.lastVolTime > 1500)) {
+      this.volumePercent = Math.min(100, Math.max(0, data.volumePercent))
+    }
+
+    if (data.showHeadphoneAnc !== undefined) {
+      const wasAnc = this.showHeadphoneAnc
+      const nextAnc = !!data.showHeadphoneAnc
+      if (wasAnc !== nextAnc) {
+        if (!wasAnc && nextAnc && this.currentPage >= 2) {
+          this.currentPage = 3
+        } else if (wasAnc && !nextAnc && this.currentPage >= 3) {
+          this.currentPage = 2
+        }
+        this.showHeadphoneAnc = nextAnc
+        setTimeout(() => {
+          try { if (this.$forceUpdate) this.$forceUpdate() } catch (e) {}
+        }, 60)
+      }
+    }
+    const wasConn = this.isXiaomiHeadphonesConnected
+    if (data.isXiaomiHeadphonesConnected !== undefined) this.isXiaomiHeadphonesConnected = !!data.isXiaomiHeadphonesConnected
+    if (wasConn !== this.isXiaomiHeadphonesConnected && this.currentPage === 2) {
+      setTimeout(() => {
+        try { if (this.$forceUpdate) this.$forceUpdate() } catch (e) {}
+      }, 40)
+    }
+    if (data.xiaomiHeadphoneName !== undefined) this.xiaomiHeadphoneName = data.xiaomiHeadphoneName
+    if (data.ancMode !== undefined) this.ancMode = data.ancMode
+    if (data.leftCharging !== undefined) this.leftCharging = !!data.leftCharging
+    if (data.rightCharging !== undefined) this.rightCharging = !!data.rightCharging
+    if (data.caseCharging !== undefined) this.caseCharging = !!data.caseCharging
+    if (!this.isXiaomiHeadphonesConnected) {
+      this.leftBat = -1
+      this.rightBat = -1
+      this.caseBat = -1
+      this.leftCharging = false
+      this.rightCharging = false
+      this.caseCharging = false
+      this.leftBatIcon = '/common/images/bat_empty.png'
+      this.rightBatIcon = '/common/images/bat_empty.png'
+      this.caseBatIcon = '/common/images/bat_empty.png'
+    } else {
+      if (data.leftBattery !== undefined) { this.leftBat = data.leftBattery; this.leftBatIcon = this.getBatIcon(this.leftBat, this.leftCharging) }
+      if (data.rightBattery !== undefined) { this.rightBat = data.rightBattery; this.rightBatIcon = this.getBatIcon(this.rightBat, this.rightCharging) }
+      if (data.caseBattery !== undefined) { this.caseBat = data.caseBattery; this.caseBatIcon = this.getBatIcon(this.caseBat, this.caseCharging) }
+    }
+
+    if (data.hasCover && data.coverId) {
+      if (data.coverId !== this.lastCoverId) {
+        this.lastCoverId = data.coverId
+        this.coverUrl = `http://127.0.0.1:18765/cover.jpg?id=${data.coverId}`
+      }
+    } else if (data.hasCover === false) {
+      this.lastCoverId = 0
+      this.coverUrl = ''
+    }
+
+    this.updateProgressUi()
+  },
+
+  getBatIcon(val, isCharging) {
+    if (val === undefined || val === null || val < 0) return '/common/images/bat_empty.png'
+    if (isCharging) {
+      if (val <= 20) return '/common/images/bat_charge_red.png'
+      if (val <= 50) return '/common/images/bat_charge_yellow.png'
+      if (val <= 80) return '/common/images/bat_charge_75.png'
+      return '/common/images/bat_charge_green.png'
+    }
+    if (val <= 20) return '/common/images/bat_red.png'
+    if (val <= 50) return '/common/images/bat_yellow.png'
+    if (val <= 80) return '/common/images/bat_green_75.png'
+    return '/common/images/bat_green.png'
+  },
+
+  startTicker() {
+    this.tickerTimer = setInterval(() => {
+      if (this.isPlaying && this.durationMs > 0) {
+        if (this.positionMs < this.durationMs) {
+          this.positionMs += 1000
+          if (this.positionMs > this.durationMs) this.positionMs = this.durationMs
+          this.updateProgressUi()
+        }
+      }
+    }, 1000)
+  },
+
+  formatTime(ms) {
+    const totalSec = Math.floor(ms / 1000)
+    const m = Math.floor(totalSec / 60)
+    const s = totalSec % 60
+    return `${m}:${s < 10 ? '0' : ''}${s}`
+  },
+
+  updateProgressUi() {
+    this.currentTimeStr = this.formatTime(this.positionMs)
+    this.totalDurationStr = this.formatTime(this.durationMs)
+    if (this.durationMs > 0) {
+      this.progressPercent = Math.min(100, Math.floor((this.positionMs / this.durationMs) * 100))
+    } else {
+      this.progressPercent = 0
+    }
+  },
+
+  onSwiperChange(e) {
+    this.currentPage = e.index
+  },
+
+  goToSlide(idx) {
+    this.currentPage = idx
+  },
+
+  togglePlayPause() {
+    this.vibrateClick()
+    this.isPlaying = !this.isPlaying
+    this.sendCommand({ action: 'PLAY_PAUSE' })
+  },
+
+  nextTrack() {
+    this.vibrateClick()
+    this.sendCommand({ action: 'NEXT' })
+  },
+
+  prevTrack() {
+    this.vibrateClick()
+    this.sendCommand({ action: 'PREV' })
+  },
+
+  toggleLike() {
+    if (!this.canLike) return
+    this.vibrateClick()
+    this.isLiked = !this.isLiked
+    if (this.isLiked) this.isDisliked = false
+    this.sendCommand({ action: 'LIKE', value: this.isLiked })
+  },
+
+  toggleDislike() {
+    if (!this.canDislike) return
+    this.vibrateClick()
+    this.isDisliked = !this.isDisliked
+    if (this.isDisliked) this.isLiked = false
+    this.sendCommand({ action: 'DISLIKE', value: this.isDisliked })
+  },
+
+  onSeekTouch(e) {
+    if (e && e.touches && e.touches[0]) {
+      this.applySeekFromClientX(e.touches[0].clientX)
+    }
+  },
+
+  onSeekClick(e) {
+    if (e && e.offsetX !== undefined) {
+      this.applySeekFromRelX(e.offsetX)
+    } else if (e && e.clientX !== undefined) {
+      this.applySeekFromClientX(e.clientX)
+    }
+  },
+
+  applySeekFromClientX(clientX) {
+    if (clientX === undefined || clientX === null) return
+    this.applySeekFromRelX(clientX - 14)
+  },
+
+  applySeekFromRelX(relX) {
+    if (!this.durationMs || this.durationMs <= 0) return
+    this.vibrateClick()
+    const barWidth = 308
+    const ratio = Math.min(1, Math.max(0, relX / barWidth))
+    const targetMs = Math.floor(this.durationMs * ratio)
+    this.lastSeekTime = Date.now()
+    this.positionMs = targetMs
+    this.updateProgressUi()
+    this.sendCommand({ action: 'SEEK', positionMs: targetMs })
+  },
+
+  volumeUp() {
+    this.vibrateClick()
+    this.lastVolTime = Date.now()
+    this.volumePercent = Math.min(100, this.volumePercent + 7)
+    this.sendCommand({ action: 'VOLUME_UP' })
+  },
+
+  volumeDown() {
+    this.vibrateClick()
+    this.lastVolTime = Date.now()
+    this.volumePercent = Math.max(0, this.volumePercent - 7)
+    this.sendCommand({ action: 'VOLUME_DOWN' })
+  },
+
+  onVolumeCapsuleTouch(e) {
+    if (e && e.touches && e.touches[0]) {
+      const t = e.touches[0]
+      if (t.offsetY !== undefined) {
+        this.applyVolumeFromRelY(t.offsetY)
+      } else {
+        this.applyVolumeFromClientY(t.clientY)
+      }
+    }
+  },
+
+  onVolumeCapsuleClick(e) {
+    if (e && e.offsetY !== undefined) {
+      this.applyVolumeFromRelY(e.offsetY)
+    } else if (e && e.clientY !== undefined) {
+      this.applyVolumeFromClientY(e.clientY)
+    }
+  },
+
+  applyVolumeFromClientY(clientY) {
+    if (clientY === undefined || clientY === null) return
+    const topOffset = this.showHeadphoneAnc ? 44 : 66
+    this.applyVolumeFromRelY(clientY - topOffset)
+  },
+
+  applyVolumeFromRelY(relY) {
+    this.vibrateClick()
+    this.lastVolTime = Date.now()
+    const capsuleHeight = this.showHeadphoneAnc ? 200 : 340
+    let ratio = 1 - Math.min(1, Math.max(0, relY / capsuleHeight))
+    if (ratio >= 0.90) ratio = 1
+    else if (ratio <= 0.08) ratio = 0
+    this.volumePercent = Math.round(ratio * 100)
+    this.sendCommand({ action: 'VOLUME_SET', percent: this.volumePercent })
+  },
+
+  selectAncMode(mode) {
+    this.vibrateClick()
+    if (!this.isXiaomiHeadphonesConnected) {
+      try {
+        prompt.showToast({ message: this.lang === 'en' ? 'Xiaomi headphones not connected' : 'Наушники Xiaomi не подключены' })
+      } catch (err) {}
+      return
+    }
+    this.ancMode = mode
+    this.sendCommand({ action: 'SET_ANC_MODE', mode: mode })
+  }
+}
+</script>
+
+<style>
+.page-container {
+  width: 336px;
+  height: 480px;
+  background-color: #000000;
+  flex-direction: column;
+}
+
+.main-swiper {
+  width: 336px;
+  height: 480px;
+  background-color: #000000;
+}
+
+/* ================== SLIDE 1: PLAYER ================== */
+.player-slide {
+  width: 336px;
+  height: 480px;
+  background-color: #000000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 6px;
+}
+
+.cover-container {
+  width: 204px;
+  height: 204px;
+  border-radius: 26px;
+  background-color: #1a1a1c;
+  justify-content: center;
+  align-items: center;
+}
+
+.cover-image {
+  width: 204px;
+  height: 204px;
+  border-radius: 26px;
+}
+
+.meta-container {
+  width: 320px;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.track-title {
+  font-size: 24px;
+  color: #ffffff;
+  font-weight: bold;
+  text-align: center;
+  lines: 1;
+  text-overflow: ellipsis;
+  width: 316px;
+}
+
+.track-artist {
+  font-size: 16px;
+  color: #9e9ea4;
+  text-align: center;
+  lines: 1;
+  text-overflow: ellipsis;
+  width: 310px;
+  margin-top: 1px;
+}
+
+.progress-wrapper {
+  width: 308px;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.seek-bar-touch {
+  width: 308px;
+  height: 20px;
+  justify-content: center;
+  align-items: center;
+}
+
+.seek-bar-bg {
+  width: 308px;
+  height: 10px;
+  border-radius: 5px;
+  background-color: #262628;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.seek-bar-fill {
+  height: 10px;
+  border-radius: 5px;
+  background-color: #ffffff;
+}
+
+.time-row {
+  width: 308px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.time-label {
+  font-size: 14px;
+  color: #8e8e93;
+}
+
+/* Stack controls panel: Pause raised near bar, larger non-overlapping buttons */
+.controls-stack {
+  width: 336px;
+  height: 164px;
+  margin-top: -12px;
+}
+
+.ctrl-btn-dislike {
+  position: absolute;
+  left: 4px;
+  top: 14px;
+  width: 76px;
+  height: 76px;
+  border-radius: 38px;
+  background-color: #242426;
+  justify-content: center;
+  align-items: center;
+}
+
+.ctrl-btn-prev {
+  position: absolute;
+  left: 50px;
+  top: 88px;
+  width: 98px;
+  height: 72px;
+  border-radius: 36px;
+  background-color: #242426;
+  justify-content: center;
+  align-items: center;
+}
+
+.play-btn-circle {
+  position: absolute;
+  left: 112px;
+  top: 2px;
+  width: 112px;
+  height: 84px;
+  border-radius: 42px;
+  background-color: #242426;
+  justify-content: center;
+  align-items: center;
+}
+
+.ctrl-btn-next {
+  position: absolute;
+  left: 188px;
+  top: 88px;
+  width: 98px;
+  height: 72px;
+  border-radius: 36px;
+  background-color: #242426;
+  justify-content: center;
+  align-items: center;
+}
+
+.ctrl-btn-like {
+  position: absolute;
+  left: 256px;
+  top: 14px;
+  width: 76px;
+  height: 76px;
+  border-radius: 38px;
+  background-color: #242426;
+  justify-content: center;
+  align-items: center;
+}
+
+.ctrl-icon-side {
+  width: 44px;
+  height: 44px;
+}
+
+.ctrl-icon-skip {
+  width: 44px;
+  height: 44px;
+}
+
+.ctrl-icon-play {
+  width: 56px;
+  height: 56px;
+}
+
+.bottom-hint-bar {
+  width: 336px;
+  height: 22px;
+  justify-content: center;
+  align-items: center;
+}
+
+.top-hint-bar {
+  width: 336px;
+  height: 20px;
+  justify-content: center;
+  align-items: center;
+}
+
+.top-hint-chevron {
+  width: 30px;
+  height: 12px;
+}
+
+/* ================== SLIDE 2: VOLUME & EARBUDS ================== */
+.control-slide {
+  width: 336px;
+  height: 480px;
+  background-color: #000000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.volume-section {
+  width: 332px;
+  height: 208px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.vol-side-btn {
+  width: 68px;
+  height: 68px;
+  border-radius: 34px;
+  background-color: #242426;
+  justify-content: center;
+  align-items: center;
+}
+
+.vol-side-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.vol-slider-capsule {
+  width: 116px;
+  height: 200px;
+  border-radius: 30px;
+  background-color: #242426;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  overflow: hidden;
+}
+
+.vol-slider-fill {
+  width: 116px;
+  background-color: #f2f2f7;
+  border-bottom-left-radius: 30px;
+  border-bottom-right-radius: 30px;
+}
+
+.vol-slider-overlay {
+  position: absolute;
+  width: 116px;
+  height: 200px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.vol-percent-text {
+  font-size: 20px;
+  color: #a0a0a6;
+  font-weight: bold;
+}
+
+.vol-percent-dark {
+  color: #1c1c1e;
+}
+
+.vol-speaker-icon {
+  width: 42px;
+  height: 42px;
+}
+
+.headphone-section {
+  width: 336px;
+  flex-direction: column;
+  align-items: center;
+}
+
+.headphone-title {
+  font-size: 21px;
+  color: #ffffff;
+  font-weight: bold;
+  text-align: center;
+  lines: 1;
+  margin-bottom: 10px;
+}
+
+.anc-modes-row {
+  width: 334px;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.anc-mode-card {
+  width: 108px;
+  flex-direction: column;
+  align-items: center;
+}
+
+.anc-circle-img {
+  width: 90px;
+  height: 90px;
+}
+
+.anc-mode-name {
+  font-size: 17px;
+  color: #8e8e93;
+  margin-top: 6px;
+  text-align: center;
+}
+
+.anc-text-active {
+  color: #ffffff;
+  font-weight: bold;
+}
+
+
+/* ================== EARBUDS BATTERY SCREEN ================== */
+.battery-slide {
+  width: 336px;
+  height: 480px;
+  background-color: #000000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.battery-grid {
+  width: 324px;
+  height: 400px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.battery-col-left {
+  width: 156px;
+  height: 394px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.battery-col-right {
+  width: 156px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.bat-card {
+  width: 156px;
+  height: 192px;
+  border-radius: 28px;
+  background-color: #242426;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.bat-pct-top {
+  font-size: 24px;
+  color: #ffffff;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.bat-pct-spacer {
+  height: 30px;
+}
+
+.bat-pct-bottom {
+  font-size: 24px;
+  color: #ffffff;
+  font-weight: bold;
+  margin-top: 4px;
+}
+
+.bat-ring-box {
+  width: 140px;
+  height: 140px;
+}
+
+.bat-ring-prog {
+  width: 140px;
+  height: 140px;
+  color: #ffffff;
+  layer-color: #3e3e42;
+  stroke-width: 10px;
+  start-angle: 225deg;
+  total-angle: 270deg;
+}
+
+.bat-ring-center {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  justify-content: center;
+  align-items: center;
+}
+
+.bat-letter {
+  font-size: 38px;
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.bat-letter-case {
+  font-size: 28px;
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.bat-icon-bottom {
+  position: absolute;
+  left: 40px;
+  top: 102px;
+  width: 60px;
+  height: 34px;
+}
+
+/* ================== SLIDE 3: LANGUAGE & CREDITS ================== */
+.settings-slide {
+  width: 336px;
+  height: 480px;
+  background-color: #000000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+  padding-bottom: 14px;
+}
+
+.lang-list {
+  width: 336px;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.lang-card {
+  width: 320px;
+  height: 94px;
+  border-radius: 28px;
+  background-color: #242426;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 24px;
+  padding-right: 24px;
+  margin-bottom: 12px;
+}
+
+.lang-label {
+  font-size: 30px;
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.radio-outer {
+  width: 42px;
+  height: 42px;
+  border-radius: 21px;
+  background-color: #5a5a60;
+  justify-content: center;
+  align-items: center;
+}
+
+.radio-outer-active {
+  background-color: #0a84ff;
+}
+
+.radio-inner {
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background-color: #ffffff;
+}
+
+.conn-card {
+  width: 320px;
+  height: 60px;
+  border-radius: 22px;
+  justify-content: center;
+  align-items: center;
+  border-width: 1px;
+}
+
+.conn-card-ok {
+  background-color: #10351e;
+  border-color: #20693b;
+}
+
+.conn-card-err {
+  background-color: #381216;
+  border-color: #7d252d;
+}
+
+.conn-label {
+  font-size: 22px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.credits-card {
+  width: 320px;
+  height: 82px;
+  border-radius: 28px;
+  background-color: #242426;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding-left: 22px;
+  padding-right: 16px;
+  margin-top: 10px;
+}
+
+.credits-text {
+  font-size: 23px;
+  color: #ffffff;
+  font-weight: bold;
+  text-align: left;
+}
+
+.qr-open-btn {
+  width: 62px;
+  height: 42px;
+  border-radius: 21px;
+  background-color: #0a84ff;
+  justify-content: center;
+  align-items: center;
+}
+
+.qr-open-text {
+  font-size: 18px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.qr-overlay {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 336px;
+  height: 480px;
+  background-color: rgba(0, 0, 0, 0.92);
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.qr-box {
+  width: 236px;
+  height: 236px;
+  border-radius: 24px;
+  background-color: #ffffff;
+  justify-content: center;
+  align-items: center;
+}
+
+.qr-img {
+  width: 220px;
+  height: 220px;
+}
+
+.qr-hint {
+  width: 300px;
+  font-size: 18px;
+  color: #ffffff;
+  text-align: center;
+  margin-top: 14px;
+  margin-bottom: 16px;
+}
+
+.qr-back-btn {
+  width: 220px;
+  height: 52px;
+  background-color: #242426;
+  border-radius: 26px;
+  justify-content: center;
+  align-items: center;
+}
+
+.qr-back-text {
+  font-size: 22px;
+  font-weight: bold;
+  color: #ffffff;
+}
+</style>
