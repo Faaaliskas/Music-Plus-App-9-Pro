@@ -80,21 +80,32 @@ public class Material3SwitchView extends View {
     }
 
     public void setChecked(boolean isChecked, boolean notify) {
-        if (this.checked == isChecked) return;
+        if (this.checked == isChecked) {
+            if (animator == null || !animator.isRunning()) {
+                animFraction = isChecked ? 1f : 0f;
+                invalidate();
+            }
+            return;
+        }
         this.checked = isChecked;
 
         if (animator != null) animator.cancel();
-        animator = ValueAnimator.ofFloat(animFraction, isChecked ? 1f : 0f);
-        animator.setDuration(220);
-        animator.setInterpolator(new AccelerateDecelerateInterpolator());
-        animator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-            @Override
-            public void onAnimationUpdate(ValueAnimator animation) {
-                animFraction = (Float) animation.getAnimatedValue();
-                invalidate();
-            }
-        });
-        animator.start();
+        if (!isAttachedToWindow()) {
+            animFraction = isChecked ? 1f : 0f;
+            invalidate();
+        } else {
+            animator = ValueAnimator.ofFloat(animFraction, isChecked ? 1f : 0f);
+            animator.setDuration(220);
+            animator.setInterpolator(new AccelerateDecelerateInterpolator());
+            animator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+                @Override
+                public void onAnimationUpdate(ValueAnimator animation) {
+                    animFraction = (Float) animation.getAnimatedValue();
+                    invalidate();
+                }
+            });
+            animator.start();
+        }
 
         if (notify && listener != null) {
             listener.onCheckedChanged(this, checked);
@@ -102,9 +113,22 @@ public class Material3SwitchView extends View {
     }
 
     @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        if (animator == null || !animator.isRunning()) {
+            animFraction = checked ? 1f : 0f;
+            invalidate();
+        }
+    }
+
+    @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
-        if (animator != null) animator.cancel();
+        if (animator != null) {
+            animator.cancel();
+            animator = null;
+        }
+        animFraction = checked ? 1f : 0f;
     }
 
     @Override

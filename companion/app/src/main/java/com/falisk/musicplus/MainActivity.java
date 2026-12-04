@@ -1148,18 +1148,23 @@ public class MainActivity extends Activity {
             btnBatteryOpt.setText(tr("Отключить экономию батареи", "Disable battery optimization"));
         }
 
-        mainLinear.removeAllViews();
-        mainLinear.addView(headerRow);
-        if (isEnabled && isBatteryUnrestricted) {
-            mainLinear.addView(cardTrack);
-            mainLinear.addView(cardWatchBridge);
-            mainLinear.addView(cardHeadphones);
-            mainLinear.addView(cardPermission);
-        } else {
-            mainLinear.addView(cardPermission);
-            mainLinear.addView(cardTrack);
-            mainLinear.addView(cardWatchBridge);
-            mainLinear.addView(cardHeadphones);
+        View[] desiredOrder = (isEnabled && isBatteryUnrestricted)
+                ? new View[] { headerRow, cardTrack, cardWatchBridge, cardHeadphones, cardPermission }
+                : new View[] { headerRow, cardPermission, cardTrack, cardWatchBridge, cardHeadphones };
+        boolean orderMatches = mainLinear.getChildCount() == desiredOrder.length;
+        if (orderMatches) {
+            for (int i = 0; i < desiredOrder.length; i++) {
+                if (mainLinear.getChildAt(i) != desiredOrder[i]) {
+                    orderMatches = false;
+                    break;
+                }
+            }
+        }
+        if (!orderMatches) {
+            mainLinear.removeAllViews();
+            for (View v : desiredOrder) {
+                mainLinear.addView(v);
+            }
         }
         updateBridgeStatus();
     }

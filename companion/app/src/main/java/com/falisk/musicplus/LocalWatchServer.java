@@ -23,6 +23,7 @@ public class LocalWatchServer {
     private static Thread serverThread = null;
     private static ExecutorService clientPool = null;
     private static volatile boolean running = false;
+    private static volatile long lastXposedPingMs = 0L;
 
     public static boolean isRunning() {
         return running && serverSocket != null && !serverSocket.isClosed();
@@ -135,6 +136,15 @@ public class LocalWatchServer {
             } else {
                 if (MiFitnessBridge.activeMediaListener == null) {
                     MediaListenerService.scanSessionsDirectly(ctx);
+                }
+                if (XiaomiHeadphonesManager.isHeadphonesEnabled(ctx)) {
+                    long now = System.currentTimeMillis();
+                    boolean missingBattery = !XiaomiHeadphonesManager.hasBatteryData();
+                    long intervalMs = (missingBattery || !XiaomiHeadphonesManager.xposedBridgeVerified) ? 5000L : 30000L;
+                    if (now - lastXposedPingMs >= intervalMs) {
+                        lastXposedPingMs = now;
+                        XiaomiHeadphonesManager.pingXposedBridge(ctx);
+                    }
                 }
                 MiFitnessBridge.refreshLiveState(ctx, null);
                 String respJson = MiFitnessBridge.latestStateJson;

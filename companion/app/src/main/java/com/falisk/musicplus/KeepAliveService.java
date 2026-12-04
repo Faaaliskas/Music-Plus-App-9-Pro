@@ -62,6 +62,9 @@ public class KeepAliveService extends Service {
         }
         running = true;
         LocalWatchServer.start(this);
+        if (XiaomiHeadphonesManager.isHeadphonesEnabled(this)) {
+            XiaomiHeadphonesManager.pingXposedBridge(this);
+        }
         startForegroundSafe();
         return START_STICKY;
     }

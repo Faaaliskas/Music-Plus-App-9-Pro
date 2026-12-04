@@ -43,6 +43,8 @@ public class EarbudsHook implements IXposedHookLoadPackage {
     private static volatile Context appContext = null;
     private static volatile ClassLoader miEarphoneClassLoader = null;
     private static volatile boolean miEarphoneHooked = false;
+    private static volatile int lastAppliedAncMode = -1;
+    private static volatile long lastAppliedAncTimeMs = 0L;
     private static volatile boolean tcpServerStarted = false;
 
     @Override
@@ -463,6 +465,13 @@ public class EarbudsHook implements IXposedHookLoadPackage {
     }
 
     private void applyAncModeViaHook(int mode) {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (mode == lastAppliedAncMode && (now - lastAppliedAncTimeMs) < 300L) {
+            return;
+        }
+        lastAppliedAncMode = mode;
+        lastAppliedAncTimeMs = now;
+
         if (miEarphoneClassLoader != null) {
             try {
                 ClassLoader cl = miEarphoneClassLoader;

@@ -53,6 +53,10 @@ public class XiaomiHeadphonesManager {
         return xposedHookLoaded || xposedBridgeVerified;
     }
 
+    public static boolean hasBatteryData() {
+        return leftBattery >= 0 || rightBattery >= 0;
+    }
+
     public static void pingXposedBridge(final Context ctx) {
         AppLog.d(TAG, "pingXposedBridge: isXposedModuleActive=" + isXposedModuleActive()
                 + ", hookLoaded=" + xposedHookLoaded + ", bridgeVerified=" + xposedBridgeVerified);

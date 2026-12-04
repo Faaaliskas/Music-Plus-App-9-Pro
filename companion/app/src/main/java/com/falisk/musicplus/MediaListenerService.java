@@ -155,6 +155,9 @@ public class MediaListenerService extends NotificationListenerService {
             lastErrorInfo = e.getMessage();
         }
         refreshAndSync();
+        if (XiaomiHeadphonesManager.isHeadphonesEnabled(this)) {
+            XiaomiHeadphonesManager.pingXposedBridge(this);
+        }
     }
 
     @Override
