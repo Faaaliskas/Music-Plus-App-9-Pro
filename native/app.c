@@ -330,6 +330,9 @@ typedef struct {
     uint8_t  last_r_chg;
     uint8_t  last_c_chg;
     uint8_t  cover_dirty;
+    uint8_t  qr_onboarding_done;
+    uint8_t  qr_auto_opened;
+    uint16_t qr_wait_ticks;
     uint8_t  need_ui_refresh;
     uint8_t  need_widget_refresh;
     uint8_t  need_cover_fetch;
@@ -824,6 +827,7 @@ void on_http_state_done(int status, void *resp) {
     }
     st->net_fail_cnt = 0;
     st->phone_connected = 1;
+    st->qr_onboarding_done = 1;
 
     char k_title[8]; k_title[0]='t'; k_title[1]='i'; k_title[2]='t'; k_title[3]='l'; k_title[4]='e'; k_title[5]=0;
     char k_art[8]; k_art[0]='a'; k_art[1]='r'; k_art[2]='t'; k_art[3]='i'; k_art[4]='s'; k_art[5]='t'; k_art[6]=0;
@@ -1993,6 +1997,8 @@ void on_btn_qr_open(void *e) {
     vibrate_click();
     mp_state_t *st = GET_ST();
     if (st && st->qr_modal) {
+        st->qr_onboarding_done = 1;
+        st->qr_auto_opened = 0;
         FN_LV_CLEAR_FLAG(st->qr_modal, LV_FLAG_HIDDEN);
         FN_LV_SET_POS(st->qr_modal, 0, 0);
         FN_LV_SET_SIZE(st->qr_modal, 336, 480);
@@ -2005,6 +2011,8 @@ void on_btn_qr_close(void *e) {
     vibrate_click();
     mp_state_t *st = GET_ST();
     if (st && st->qr_modal) {
+        st->qr_onboarding_done = 1;
+        st->qr_auto_opened = 0;
         FN_LV_ADD_FLAG(st->qr_modal, LV_FLAG_HIDDEN);
     }
 }
@@ -2027,6 +2035,9 @@ void on_main_create(void *page, void *root) {
     st->last_title[1] = 0;
     st->last_art[0] = (char)0xFF;
     st->last_art[1] = 0;
+    if (!st->qr_onboarding_done && !st->phone_connected) {
+        st->qr_wait_ticks = 35u;
+    }
     uint32_t base = GET_BASE();
     ensure_fonts(st);
     st->main_root = root;
@@ -2442,6 +2453,26 @@ void on_net_timer(void *t) {
         st->toast_ticks--;
         if (st->toast_ticks == 0u && st->toast_box) {
             FN_LV_ADD_FLAG(st->toast_box, LV_FLAG_HIDDEN);
+        }
+    }
+
+    if (st->main_root && st->qr_modal) {
+        if (st->qr_auto_opened && st->phone_connected) {
+            st->qr_auto_opened = 0;
+            FN_LV_ADD_FLAG(st->qr_modal, LV_FLAG_HIDDEN);
+        } else if (!st->qr_onboarding_done) {
+            if (st->phone_connected) {
+                st->qr_onboarding_done = 1;
+            } else if (st->qr_wait_ticks > 0u) {
+                st->qr_wait_ticks--;
+                if (st->qr_wait_ticks == 0u) {
+                    st->qr_onboarding_done = 1;
+                    st->qr_auto_opened = 1;
+                    FN_LV_CLEAR_FLAG(st->qr_modal, LV_FLAG_HIDDEN);
+                    FN_LV_SET_POS(st->qr_modal, 0, 0);
+                    FN_LV_SET_SIZE(st->qr_modal, 336, 480);
+                }
+            }
         }
     }
 
