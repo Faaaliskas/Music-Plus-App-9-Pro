@@ -1,9 +1,27 @@
+# Build artifacts & dependencies
 build/
 dist/
 node_modules/
 .temp_*/
 .ai-workspace/
+
+# Packages, binaries & keystores
 *.apk
 *.rpk
+*.xapk
 *.jks
 *.keystore
+
+# Local / extra folders not for this repo
+music-plus-watch-rw5/
+screenshots/
+ANDROID_BUTTON_RIPPLE_GUIDE.md
+*.face
+*.bin
+*.elf
+*.o
+music-plus-native/
+music-plus-android/
+music-plus-watch/
+musicplus_qr_336x480.png
+screenshots_native/
