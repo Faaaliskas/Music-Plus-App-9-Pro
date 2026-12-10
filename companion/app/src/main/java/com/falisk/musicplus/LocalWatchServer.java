@@ -113,15 +113,62 @@ public class LocalWatchServer {
                 body = new String(buf, 0, readTotal);
             }
 
+            if (requestLine.contains("client=native")) {
+                MiFitnessBridge.detectedWatchClient = "native";
+                MiFitnessBridge.lastWatchPollMs = System.currentTimeMillis();
+            } else if (requestLine.contains("GET /state")) {
+                MiFitnessBridge.detectedWatchClient = "velajs";
+                MiFitnessBridge.lastWatchPollMs = System.currentTimeMillis();
+            }
+
             if (requestLine.contains("POST /cmd") && !body.isEmpty()) {
                 MiFitnessBridge.handleWatchCommand(ctx, body);
+            } else if (requestLine.contains("GET /cmd?")) {
+                try {
+                    int qIdx = requestLine.indexOf('?');
+                    int spIdx = requestLine.indexOf(' ', qIdx);
+                    String qs = (spIdx > qIdx) ? requestLine.substring(qIdx + 1, spIdx) : requestLine.substring(qIdx + 1);
+                    org.json.JSONObject cmdJson = new org.json.JSONObject();
+                    for (String pair : qs.split("&")) {
+                        int eq = pair.indexOf('=');
+                        if (eq > 0) {
+                            String k = java.net.URLDecoder.decode(pair.substring(0, eq), "UTF-8");
+                            String v = java.net.URLDecoder.decode(pair.substring(eq + 1), "UTF-8");
+                            if ("mode".equals(k) || "percent".equals(k) || "posMs".equals(k)) {
+                                try { cmdJson.put(k, Long.parseLong(v)); } catch (Exception ex) { cmdJson.put(k, v); }
+                            } else {
+                                cmdJson.put(k, v);
+                            }
+                        }
+                    }
+                    if (cmdJson.has("action")) {
+                        MiFitnessBridge.handleWatchCommand(ctx, cmdJson.toString());
+                    }
+                } catch (Exception ignored) {}
             } else if (requestLine.contains("POST /xposed") && !body.isEmpty()) {
                 XiaomiHeadphonesManager.handleXposedHttpEvent(ctx, body);
             }
 
             OutputStream os = client.getOutputStream();
-            if (requestLine.contains("GET /cover.jpg")) {
-                byte[] imgBytes = MiFitnessBridge.latestCoverJpegBytes;
+            if (requestLine.contains("GET /cover.lvimg")) {
+                byte[] imgBytes = MiFitnessBridge.latestCoverLvimgBytes;
+                if (imgBytes != null && imgBytes.length > 0) {
+                    String headers = "HTTP/1.1 200 OK\r\n"
+                            + "Content-Type: application/octet-stream\r\n"
+                            + "Content-Length: " + imgBytes.length + "\r\n"
+                            + "Connection: close\r\n\r\n";
+                    os.write(headers.getBytes(StandardCharsets.UTF_8));
+                    os.write(imgBytes);
+                } else {
+                    String headers = "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+                    os.write(headers.getBytes(StandardCharsets.UTF_8));
+                }
+            } else if (requestLine.contains("GET /cover.jpg")) {
+                boolean wantHq = requestLine.contains("hq=1") || requestLine.contains("client=native")
+                        || "native".equals(MiFitnessBridge.detectedWatchClient);
+                byte[] imgBytes = (wantHq && MiFitnessBridge.latestCoverHqJpegBytes != null)
+                        ? MiFitnessBridge.latestCoverHqJpegBytes
+                        : MiFitnessBridge.latestCoverJpegBytes;
                 if (imgBytes != null && imgBytes.length > 0) {
                     String headers = "HTTP/1.1 200 OK\r\n"
                             + "Content-Type: image/jpeg\r\n"

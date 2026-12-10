@@ -530,8 +530,11 @@ public class MainActivity extends Activity {
         if (switchBridge.isChecked() != svcOn) {
             switchBridge.setChecked(svcOn);
         }
+        String clientTag = "";
+        if ("native".equals(MiFitnessBridge.detectedWatchClient)) clientTag = " • Native C";
+        else if ("velajs".equals(MiFitnessBridge.detectedWatchClient)) clientTag = " • VelaJS";
         tvBridgeStatus.setText(svcOn
-                ? tr("Активен на 127.0.0.1:18765", "Active on 127.0.0.1:18765")
+                ? tr("Активен на 127.0.0.1:18765", "Active on 127.0.0.1:18765") + clientTag
                 : tr("Остановлен", "Stopped"));
         tvBridgeStatus.setTextColor(svcOn ? okGreenColor : warnRedColor);
     }

@@ -669,6 +669,8 @@ public class MediaListenerService extends NotificationListenerService {
             json.put("leftCharging", xiaomiHeadphonesManager.isLeftCharging());
             json.put("rightCharging", xiaomiHeadphonesManager.isRightCharging());
             json.put("caseCharging", xiaomiHeadphonesManager.isCaseCharging());
+            json.put("lang", getSharedPreferences("musicplus_prefs", Context.MODE_PRIVATE).getString("app_lang", "en"));
+            json.put("client", MiFitnessBridge.detectedWatchClient);
             json.put("lang", getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("app_lang", "en"));
 
             MiFitnessBridge.sendStateToWatch(this, json);
