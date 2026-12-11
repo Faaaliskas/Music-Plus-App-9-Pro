@@ -1553,7 +1553,7 @@ void on_w_open_app(void *e) {
 }
 
 static void show_hp_toast(mp_state_t *st) {
-    if (!st || !st->toast_box || !st->toast_lbl) return;
+    if (!st || !st->main_root || !st->toast_box || !st->toast_lbl) return;
     if (st->is_ru) {
         /* "Наушники Xiaomi не подключены" */
         char nh[56];
@@ -2341,7 +2341,31 @@ __attribute__((used, noinline, aligned(4)))
 void on_main_destroy(void *page) {
     (void)page;
     mp_state_t *st = GET_ST();
-    if (st) { st->main_root = (void *)0; st->p0_img = (void *)0; }
+    if (st) {
+        st->main_root = (void *)0;
+        st->scroller = (void *)0;
+        st->slide0 = (void *)0;
+        st->slide1 = (void *)0;
+        st->slide2 = (void *)0;
+        st->slide3 = (void *)0;
+        st->qr_modal = (void *)0;
+        st->qr_auto_opened = 0u;
+        st->toast_box = (void *)0;
+        st->toast_lbl = (void *)0;
+        st->toast_ticks = 0u;
+        st->p0_img = (void *)0;
+        st->p0_title = (void *)0;
+        st->p0_title_a = (void *)0;
+        st->p0_title_b = (void *)0;
+        st->p0_artist = (void *)0;
+        st->p0_art_a = (void *)0;
+        st->p0_art_b = (void *)0;
+        st->title_scroll_on = 0u;
+        st->art_scroll_on = 0u;
+        st->p2_l_ring = (void *)0;
+        st->p2_r_ring = (void *)0;
+        st->p2_c_ring = (void *)0;
+    }
 }
 
 __attribute__((used, noinline, aligned(4)))
@@ -2451,7 +2475,7 @@ void on_net_timer(void *t) {
 
     if (st->toast_ticks > 0u) {
         st->toast_ticks--;
-        if (st->toast_ticks == 0u && st->toast_box) {
+        if (st->toast_ticks == 0u && st->main_root && st->toast_box) {
             FN_LV_ADD_FLAG(st->toast_box, LV_FLAG_HIDDEN);
         }
     }
