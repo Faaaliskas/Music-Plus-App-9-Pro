@@ -292,6 +292,9 @@ typedef struct {
     void    *toast_box;
     void    *toast_lbl;
     uint32_t toast_ticks;
+    void    *w_toast_box;
+    void    *w_toast_lbl;
+    uint32_t w_toast_ticks;
 
     /* Slide 3 UI */
     void    *p3_ru_dot;
@@ -1553,29 +1556,49 @@ void on_w_open_app(void *e) {
 }
 
 static void show_hp_toast(mp_state_t *st) {
-    if (!st || !st->main_root || !st->toast_box || !st->toast_lbl) return;
+    if (!st) return;
+    char msg[56];
     if (st->is_ru) {
         /* "Наушники Xiaomi не подключены" */
-        char nh[56];
-        nh[0]=(char)0xD0; nh[1]=(char)0x9D; nh[2]=(char)0xD0; nh[3]=(char)0xB0; nh[4]=(char)0xD1; nh[5]=(char)0x83;
-        nh[6]=(char)0xD1; nh[7]=(char)0x88; nh[8]=(char)0xD0; nh[9]=(char)0xBD; nh[10]=(char)0xD0; nh[11]=(char)0xB8;
-        nh[12]=(char)0xD0; nh[13]=(char)0xBA; nh[14]=(char)0xD0; nh[15]=(char)0xB8; nh[16]=' ';
-        nh[17]='X'; nh[18]='i'; nh[19]='a'; nh[20]='o'; nh[21]='m'; nh[22]='i'; nh[23]=' ';
-        nh[24]=(char)0xD0; nh[25]=(char)0xBD; nh[26]=(char)0xD0; nh[27]=(char)0xB5; nh[28]=' ';
-        nh[29]=(char)0xD0; nh[30]=(char)0xBF; nh[31]=(char)0xD0; nh[32]=(char)0xBE; nh[33]=(char)0xD0; nh[34]=(char)0xB4;
-        nh[35]=(char)0xD0; nh[36]=(char)0xBA; nh[37]=(char)0xD0; nh[38]=(char)0xBB; nh[39]=(char)0xD1; nh[40]=(char)0x8E;
-        nh[41]=(char)0xD1; nh[42]=(char)0x87; nh[43]=(char)0xD0; nh[44]=(char)0xB5; nh[45]=(char)0xD0; nh[46]=(char)0xBD;
-        nh[47]=(char)0xD1; nh[48]=(char)0x8B; nh[49]=0;
-        FN_LV_LBL_TEXT(st->toast_lbl, nh);
+        msg[0]=(char)0xD0; msg[1]=(char)0x9D; msg[2]=(char)0xD0; msg[3]=(char)0xB0; msg[4]=(char)0xD1; msg[5]=(char)0x83;
+        msg[6]=(char)0xD1; msg[7]=(char)0x88; msg[8]=(char)0xD0; msg[9]=(char)0xBD; msg[10]=(char)0xD0; msg[11]=(char)0xB8;
+        msg[12]=(char)0xD0; msg[13]=(char)0xBA; msg[14]=(char)0xD0; msg[15]=(char)0xB8; msg[16]=' ';
+        msg[17]='X'; msg[18]='i'; msg[19]='a'; msg[20]='o'; msg[21]='m'; msg[22]='i'; msg[23]=' ';
+        msg[24]=(char)0xD0; msg[25]=(char)0xBD; msg[26]=(char)0xD0; msg[27]=(char)0xB5; msg[28]=' ';
+        msg[29]=(char)0xD0; msg[30]=(char)0xBF; msg[31]=(char)0xD0; msg[32]=(char)0xBE; msg[33]=(char)0xD0; msg[34]=(char)0xB4;
+        msg[35]=(char)0xD0; msg[36]=(char)0xBA; msg[37]=(char)0xD0; msg[38]=(char)0xBB; msg[39]=(char)0xD1; msg[40]=(char)0x8E;
+        msg[41]=(char)0xD1; msg[42]=(char)0x87; msg[43]=(char)0xD0; msg[44]=(char)0xB5; msg[45]=(char)0xD0; msg[46]=(char)0xBD;
+        msg[47]=(char)0xD1; msg[48]=(char)0x8B; msg[49]=0;
     } else {
-        char nh[34];
-        nh[0]='X'; nh[1]='i'; nh[2]='a'; nh[3]='o'; nh[4]='m'; nh[5]='i'; nh[6]=' ';
-        nh[7]='h'; nh[8]='e'; nh[9]='a'; nh[10]='d'; nh[11]='p'; nh[12]='h'; nh[13]='o'; nh[14]='n'; nh[15]='e'; nh[16]='s'; nh[17]=' ';
-        nh[18]='n'; nh[19]='o'; nh[20]='t'; nh[21]=' '; nh[22]='c'; nh[23]='o'; nh[24]='n'; nh[25]='n'; nh[26]='e'; nh[27]='c'; nh[28]='t'; nh[29]='e'; nh[30]='d'; nh[31]=0;
-        FN_LV_LBL_TEXT(st->toast_lbl, nh);
+        msg[0]='X'; msg[1]='i'; msg[2]='a'; msg[3]='o'; msg[4]='m'; msg[5]='i'; msg[6]=' ';
+        msg[7]='h'; msg[8]='e'; msg[9]='a'; msg[10]='d'; msg[11]='p'; msg[12]='h'; msg[13]='o'; msg[14]='n'; msg[15]='e'; msg[16]='s'; msg[17]=' ';
+        msg[18]='n'; msg[19]='o'; msg[20]='t'; msg[21]=' '; msg[22]='c'; msg[23]='o'; msg[24]='n'; msg[25]='n'; msg[26]='e'; msg[27]='c'; msg[28]='t'; msg[29]='e'; msg[30]='d'; msg[31]=0;
     }
-    FN_LV_CLEAR_FLAG(st->toast_box, LV_FLAG_HIDDEN);
-    st->toast_ticks = 40u;
+    if (st->main_root && st->toast_box && st->toast_lbl) {
+        FN_LV_LBL_TEXT(st->toast_lbl, msg);
+        FN_LV_CLEAR_FLAG(st->toast_box, LV_FLAG_HIDDEN);
+        st->toast_ticks = 40u;
+    } else if (st->widget_card) {
+        void *content = ((get_widget_root_fn)0x0C27310Du)(st->widget_card);
+        if (!content) return;
+        ensure_fonts(st);
+        if (!st->w_toast_box) {
+            st->w_toast_box = make_box(content, 296, 52, 10, 64, 0x2C2C2Eu, 215u, 26u);
+            if (st->w_toast_box) {
+                LV_SET_BORDER_W(st->w_toast_box, 1u);
+                LV_SET_BORDER_COLOR(st->w_toast_box, 0x48484Au);
+                st->w_toast_lbl = make_lbl(st->w_toast_box, msg, 9, 0, 0, 0xFFFFFFu, st->f14);
+                if (st->w_toast_lbl) {
+                    FN_LV_SET_WIDTH(st->w_toast_lbl, 276);
+                    LV_SET_TEXT_ALIGN(st->w_toast_lbl, 2u);
+                }
+            }
+        } else {
+            if (st->w_toast_lbl) FN_LV_LBL_TEXT(st->w_toast_lbl, msg);
+            FN_LV_CLEAR_FLAG(st->w_toast_box, LV_FLAG_HIDDEN);
+        }
+        st->w_toast_ticks = 40u;
+    }
 }
 
 __attribute__((used, noinline, aligned(4)))
@@ -1627,6 +1650,7 @@ static void render_widget_content(mp_state_t *st, void *card) {
     if (!card) return;
     void *content = ((get_widget_root_fn)0x0C27310Du)(card);
     if (!content) return;
+    if (st) { st->w_toast_box = (void *)0; st->w_toast_lbl = (void *)0; st->w_toast_ticks = 0u; }
     FN_LV_OBJ_CLEAN(content);
 
     /* Critical 3-layer corner fix per SKILL.md */
@@ -2321,7 +2345,7 @@ void on_main_create(void *page, void *root) {
     }
 
     /* Toast Notification Overlay (hidden until triggered) */
-    st->toast_box = make_box(root, 308, 56, 14, 396, 0x2C2C2Eu, 248u, 28u);
+    st->toast_box = make_box(root, 308, 56, 14, 396, 0x2C2C2Eu, 215u, 28u);
     if (st->toast_box) {
         LV_SET_BORDER_W(st->toast_box, 1u);
         LV_SET_BORDER_COLOR(st->toast_box, 0x48484Au);
@@ -2477,6 +2501,12 @@ void on_net_timer(void *t) {
         st->toast_ticks--;
         if (st->toast_ticks == 0u && st->main_root && st->toast_box) {
             FN_LV_ADD_FLAG(st->toast_box, LV_FLAG_HIDDEN);
+        }
+    }
+    if (st->w_toast_ticks > 0u) {
+        st->w_toast_ticks--;
+        if (st->w_toast_ticks == 0u && st->widget_card && st->w_toast_box) {
+            FN_LV_ADD_FLAG(st->w_toast_box, LV_FLAG_HIDDEN);
         }
     }
 
